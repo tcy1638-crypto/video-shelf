@@ -1,0 +1,75 @@
+// EP 1 soundtrack: a bouncy chiptune groove, a tape-rewind whir for each rewind, a timpani hit for every
+// jump of the anger meter, a heartbeat in the freeze, the drop on THE RULE.  node song.js
+const path = require('path');
+const { Bus, reverb } = require('./engine/audio/dsp');
+const I = require('./engine/audio/instruments');
+const MIX = require('./engine/audio/mix');
+const Genre = require('./engine/audio/genres');
+const Voice = require('./engine/audio/voice');
+const sc = require('./score');
+const { T, BEAT, DURATION, m, ev, clock, chordAt } = sc;
+const { SR } = require('./engine/audio/dsp');
+
+const N = Math.ceil(DURATION * SR);
+const bus = () => new Bus(N);
+const drums = bus(), bass = bus(), pad = bus(), keys = bus(), brass = bus(), fx = bus(), verb = bus();
+const B = { drums, bass, pad, keys };
+
+// the groove (no music during the rewinds and the freeze)
+Genre.play('chiptune', { clock, from: 0, to: 2, chordAt, buses: B, gain: 0.55, drums: false });
+Genre.play('chiptune', { clock, from: 2, to: 5, chordAt, buses: B, gain: 0.6 });
+Genre.play('chiptune', { clock, from: 6.5, to: 9, chordAt, buses: B, gain: 0.6 });
+Genre.play('chiptune', { clock, from: 10, to: 12.25, chordAt, buses: B, gain: 0.6 });
+Genre.play('chiptune', { clock, from: 14.5, to: 16, chordAt, buses: B, gain: 0.95 });
+Genre.play('chiptune', { clock, from: 16, to: 18, chordAt, buses: B, gain: 0.7 });
+
+// the hook: a rising chip arpeggio under "I can rewind time"
+for (let i = 0; i < 8; i++) keys.addMono(I.pulse(m('C5') + [0, 4, 7, 12][i % 4], BEAT * 0.4, { duty: 0.25, decay: 0.2 }), T(1, 2 + i * 0.25), 0.12);
+
+// anger meter hits: timpani + thud (+ a sad trombone-ish bwomp on the report card)
+const hit = (t, k) => { fx.addMono(I.timpani(m('D2'), { decay: 0.7 }), t, 0.55 + k * 0.1); fx.addMono(I.thud(70, 0.25), t, 0.6); drums.addMono(I.crash(k + 1), t, 0.18 + k * 0.08); };
+hit(ev.report, 0); fx.addMono(I.bwomp(), ev.report + 0.35, 0.3);
+hit(ev.anger2, 1);
+hit(ev.anger3, 2); fx.addMono(I.scratch(0.34), ev.anger3, 0.4); // record scratch into the freeze
+
+// the rewinds: a scratch, then a tape whir falling in pitch with ticks speeding up
+for (const [a, b] of sc.rewinds) {
+  fx.addMono(I.scratch(0.3), a, 0.5);
+  fx.addMono(I.noiseSweep(b - a - 0.1, 5200, 260, { q: 2.5, pink: true }), a + 0.05, 0.22);
+  let t = a + 0.1, gap = 0.16;
+  while (t < b - 0.15) { fx.addMono(I.woodTick(1.4), t, 0.14); t += gap; gap = Math.max(0.045, gap * 0.86); }
+  for (let i = 0; i < 12; i++) keys.addMono(I.pulse(m('C6') - i * 2, (b - a) / 14, { duty: 0.125, decay: 0.3 }), a + 0.1 + i * (b - a - 0.2) / 12, 0.09);
+  fx.addMono(I.pop(1.2), b, 0.35); // back to the present
+}
+
+// the freeze: heartbeat under "how do you know / Mama remembers everything"
+for (let k = 0; k < 4; k++) fx.addMono(I.heartbeat(), T(12, 2) + k * BEAT * 1.5, 0.5);
+pad.addStereo(...Object.values(I.strings(m('A2'), ev.rule - T(12, 2), { attack: 0.8, release: 0.3 })), T(12, 2), 0.12);
+
+// THE RULE: the drop
+drums.addMono(I.crash(7), ev.rule, 0.6);
+fx.addMono(I.subBoom(1.2, 80, 34), ev.rule, 0.6);
+drums.addMono(I.clap({ spread: 1.2 }), ev.rule, 0.5);
+for (const beat of [0, 1.5, 3]) for (const n of ['A3', 'C4', 'E4']) { const { L, R } = I.brassNote(m(n), BEAT * 0.4, { stab: true, bright: 1.2, seed: m(n) + beat }); brass.addStereo(L, R, ev.rule + beat * BEAT, 0.08); }
+// Adam runs: whistle
+fx.addMono(I.whistle(0.4), ev.run, 0.22);
+// the end card
+drums.addMono(I.crash(9), ev.end, 0.45);
+fx.addMono(I.pop(1), ev.end, 0.5);
+for (const n of ['C4', 'E4', 'G4', 'C5']) { const { L, R } = I.brassNote(m(n), 1.2, { bright: 1, seed: m(n) }); brass.addStereo(L, R, ev.end, 0.07); }
+
+// voiceover
+const vo = Voice.speak(sc.vo, { out: path.join(__dirname, 'out'), length: DURATION });
+
+const music = [drums, bass, pad, keys, brass];
+MIX.duck(music, vo.bus, { depth: 0.6 });
+const room = reverb(brass, { room: 0.5, damp: 0.5 });
+const stems = { drums, bass, pad, keys, brass, fx, voice: vo.bus, verb: room };
+const GAIN = { drums: 0.9, bass: 0.7, pad: 1, keys: 0.8, brass: 2, fx: 1, voice: 2.2, verb: 0.3 };
+const mix = MIX.mixdown(stems, GAIN, { stemDir: process.env.STEMS ? path.join(__dirname, 'out') : null });
+MIX.highpass(mix, 28);
+MIX.fadeOut(mix, DURATION - 0.6, DURATION);
+const res = MIX.master(mix, 0.8, undefined, { lufs: process.env.LUFS ? +process.env.LUFS : -14 });
+MIX.writeWav(path.join(__dirname, 'out', 'music.wav'), mix);
+console.log(`out/music.wav  ${DURATION.toFixed(1)}s  ${res.lufs.toFixed(1)} LUFS  voice: ${vo.engine} (${vo.lines.length} lines)`);
+for (const l of vo.lines) console.log(`  ${l.t.toFixed(2)}-${l.end.toFixed(2)} ${l.who}: ${l.text}`);
