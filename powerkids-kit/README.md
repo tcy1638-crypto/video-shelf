@@ -9,7 +9,8 @@ Format: hook (power + "BUT ONE RULE..."), 3-step comic escalation with a hit on 
 Voices: espeak-ng + MBROLA (mb-us1 woman/girl, mb-us2 man, mb-us3 boy, en-us+f4 second girl).
 
 Made: Ep1 Rewind (Adam; Mama remembers every rewind) · Ep2 The Truth Finger (Aisyah; it works both ways) ·
-Ep3 My Shadow Has a Mind (Arjun; your shadow never lies).
+Ep3 My Shadow Has a Mind (Arjun; your shadow never lies) ·
+Ep4 The Number Above Your Head (Mei Ling; Cikgu is 0%).
 
 Episode plan (next):
 4. The Number Above Your Head – Mei Ling sees a "homework done %" above everyone's head. Twist: Cikgu's is 0%.
