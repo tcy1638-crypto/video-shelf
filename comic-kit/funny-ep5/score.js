@@ -1,7 +1,7 @@
-// DURIAN JIRAN (9:16, ~27s): a comic escalation. Abang Joe opens a durian outside his house. The smell
-// hits Mak Cik: she pegs her nose. Bigger smell: a face mask. Biggest smell: a cooking pot on her head.
-// He offers one piece... freeze... she tastes it: SEDAPNYA! She eats them all.
-// Scoreboard: DURIAN 1 - MAK CIK 0. All characters are made up.
+// TEH O LIMAU (9:16, ~27s): a comic escalation at the kopitiam. Faiz orders a teh O ais limau kurang manis.
+// The waiter brings a Milo ais. Then a Milo Dinosaur. Then a giant MILO GODZILLA bucket. Freeze...
+// 15 minutes later Faiz has finished all three, belly round, and the waiter finally brings the teh O limau: KENYANG!
+// Scoreboard: KOPITIAM 1 - FAIZ 0. All characters are made up.
 (function () {
   const node = typeof require !== 'undefined';
   const U = node ? require('./engine/util') : globalThis.U;
@@ -17,7 +17,7 @@
   const DURATION = T(13) + 2.2;
 
   const ev = {
-    crack: T(1), walk: T(1), smell1: T(2), smell2: T(4), crack2: T(5), smell3: T(6), offer: T(7, 2),
+    order: T(1), round1: T(2), round2: T(4), round3: T(6), drink: T(7, 2),
     freeze: T(8), sedap: T(9), eat: T(10), end: T(12),
   };
   const S = { intro: [0, T(2)], r1: [T(2), T(4)], r2: [T(4), T(6)], r3: [T(6), T(8)], freeze: [T(8), T(9)], sedap: [T(9), T(12)], end: [T(12), DURATION] };
@@ -40,26 +40,27 @@
   for (const b of [9, 10, 11]) tune.push(...placeBar(clock, HOOK.c, b));
 
   const markers = {
-    smell1: { t: ev.smell1, sync: 'av' },
-    smell2: { t: ev.smell2, sync: 'av' },
+    round1: { t: ev.round1, sync: 'av' },
+    round2: { t: ev.round2, sync: 'av' },
     freeze: { t: ev.freeze, sync: 'av' },
     end: { t: ev.end, sync: 'av' },
   };
   const bubbles = [
-    { t0: T(1, 1), t1: T(2), who: 'joe', text: 'Durian Musang King!' },
-    { t0: T(2, 0.5), t1: T(3), who: 'mak', text: 'Eh?! Bau apa ni?!' },
-    { t0: T(3), t1: T(4), who: 'joe', text: 'Nak satu, Mak Cik?' },
-    { t0: T(4, 0.5), t1: T(5), who: 'mak', text: 'TAK NAK! Busuk!' },
-    { t0: T(5, 0.3), t1: T(6), who: 'joe', text: 'Ada lagi satu!' },
-    { t0: T(6, 1), t1: T(7, 2), who: 'mak', text: 'Tolonggg!' },
-    { t0: T(7, 2), t1: T(8), who: 'joe', text: 'Cuba la sikit...' },
-    { t0: T(10, 1), t1: T(11, 3), who: 'joe', text: 'Eh... tinggal untuk saya!' },
+    { t0: T(1, 0.3), t1: T(2), who: 'faiz', text: 'Teh O ais limau, kurang manis!' },
+    { t0: T(2, 0.6), t1: T(3, 2), who: 'bro', text: 'Milo ais, siap!' },
+    { t0: T(3, 2), t1: T(4), who: 'faiz', text: 'Bukan... TEH O LIMAU!' },
+    { t0: T(4, 0.6), t1: T(5, 2), who: 'bro', text: 'Special untuk boss!' },
+    { t0: T(5, 2), t1: T(6), who: 'faiz', text: 'TEH. O. LIMAU!!' },
+    { t0: T(6, 0.6), t1: T(7, 2), who: 'bro', text: 'Saiz family!' },
+    { t0: T(7, 2), t1: T(8), who: 'faiz', text: 'Membazir... minum je la.' },
+    { t0: T(9, 1), t1: T(10, 2), who: 'bro', text: 'Teh O limau, boss!' },
+    { t0: T(10, 2), t1: T(11, 3), who: 'faiz', text: 'Kenyang dah, bang...' },
   ];
   const stamps = [
-    { t: ev.smell1, text: 'BAU?!', size: 140 },
-    { t: ev.smell2, text: 'BAU!!', size: 170 },
-    { t: ev.smell3, text: 'BAUUU!!!', size: 160 },
-    { t: ev.sedap, text: 'SEDAPNYA!', size: 130 },
+    { t: ev.round1, text: 'MILO?!', size: 150 },
+    { t: ev.round2, text: 'DINOSAUR?!', size: 130 },
+    { t: ev.round3, text: 'GODZILLA?!!', size: 120 },
+    { t: ev.sedap, text: 'KENYANG!', size: 140 },
   ];
 
   const SCORE = { FPS, FORMAT, W, H, SAFE, DURATION, clock, T, BEAT, S, m, chords, chordAt, ev, markers, tune, bubbles, stamps };

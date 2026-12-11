@@ -35,17 +35,18 @@ for (const c of sc.chords) {
 for (const n of sc.tune) { if (frozen(n.t)) continue; const x = I.pizz(n.midi); lead.addMono(x, n.t, 0.5); verb.addMono(x, n.t, 0.1); const y = I.marimba(n.midi, { thock: 0.2 }); lead.addMono(y, n.t, 0.25); }
 
 // fx
-for (const t of [ev.crack, ev.crack2]) { fx.addMono(I.thwack(), t, 0.5); fx.addMono(I.woodTick(0.7), t + 0.05, 0.4); }
 const wob = (t, n) => { for (let i = 0; i < n; i++) fx.addMono(I.bwomp(), t + i * BEAT * 0.5, 0.3 - i * 0.04); };
-fx.addMono(I.thud(60, 0.12), ev.smell1, 0.6); wob(ev.smell1, 1);
-fx.addMono(I.subBoom(0.9), ev.smell2, 0.45); fx.addMono(I.thud(55, 0.15), ev.smell2, 0.7); wob(ev.smell2, 2);
-fx.addMono(I.subBoom(1.4), ev.smell3, 0.6); fx.addMono(I.crash(5), ev.smell3, 0.2); fx.addMono(I.thud(50, 0.2), ev.smell3, 0.7); wob(ev.smell3, 3);
+for (const e of [ev.round1, ev.round2, ev.round3, ev.sedap + BEAT]) fx.addMono(I.whoosh ? I.whoosh() : I.paperFwip(0.8, 5), e - BEAT * 1.2, 0.2); // waiter zips in
+fx.addMono(I.woodTick(1.3), ev.round1, 0.7); fx.addMono(I.thud(60, 0.12), ev.round1, 0.6); wob(ev.round1, 1);
+fx.addMono(I.woodTick(1.1), ev.round2, 0.7); fx.addMono(I.subBoom(0.9), ev.round2, 0.45); fx.addMono(I.thud(55, 0.15), ev.round2, 0.7); wob(ev.round2, 2);
+fx.addMono(I.woodTick(0.9), ev.round3, 0.8); fx.addMono(I.subBoom(1.4), ev.round3, 0.6); fx.addMono(I.crash(5), ev.round3, 0.2); fx.addMono(I.thud(50, 0.2), ev.round3, 0.7); wob(ev.round3, 3);
 fx.addMono(I.noiseSweep(BEAT * 4, 300, 5000, { q: 1.2, shape: (x) => x * x, pink: true }), T(7), 0.3);
 fx.addMono(I.scratch(), ev.freeze - 0.3, 0.4);
 fx.addMono(I.thud(70, 0.1), ev.freeze, 0.8);
-fx.addMono(I.crash(9), ev.sedap, 0.3); fx.addMono(I.subBoom(1), ev.sedap, 0.4);
-['C5', 'E5', 'G5', 'C6', 'E6'].forEach((n, i) => { const x = I.musicBox(m(n)); fx.addMono(x, ev.sedap + i * 0.07, 0.35); verb.addMono(x, ev.sedap + i * 0.07, 0.3); });
-for (let i = 0; i < 8; i++) fx.addMono(I.pop(0.8 + (i % 3) * 0.2), ev.eat + i * BEAT * 0.5, 0.15); // nom nom
+for (let i = 0; i < 4; i++) fx.addMono(I.noiseSweep(0.18, 1500, 600, { q: 4 }), ev.freeze + 0.1 + i * 0.2, 0.12); // slurp
+fx.addMono(I.crash(9), ev.sedap, 0.3); fx.addMono(I.subBoom(1), ev.sedap, 0.4); fx.addMono(I.woodTick(1.2), ev.sedap, 0.6);
+fx.addMono(I.ting(m('E6')), ev.sedap + BEAT, 0.4); // the right drink finally lands
+fx.addMono(I.bwomp(), ev.eat, 0.5); fx.addMono(I.thud(45, 0.2), ev.eat, 0.5); // burp
 fx.addMono(I.subBoom(1.2), ev.end, 0.4); fx.addMono(I.crash(9), ev.end, 0.25);
 ['C5', 'E5', 'G5', 'C6'].forEach((n, i) => fx.addMono(I.marimba(m(n)), ev.end + i * 0.07, 0.4));
 for (const b of sc.bubbles) fx.addMono(I.pop(1.1), b.t0, 0.25);
