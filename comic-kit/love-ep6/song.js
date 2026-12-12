@@ -1,4 +1,4 @@
-// THE SONG: a tender rainy-day theme, every effect tied to an event in score.js.
+// THE SONG (Payung Boy Part 6): a tender picnic theme, every effect tied to an event in score.js.
 const path = require('path');
 const { SR, Bus, reverb, pingpong } = require('./engine/audio/dsp');
 const I = require('./engine/audio/instruments');
@@ -11,7 +11,8 @@ const bus = () => new Bus(N);
 const pad = bus(), keys = bus(), lead = bus(), bass = bus(), fx = bus(), rain = bus(), verb = bus(), dly = bus(), drums = bus();
 
 // night-market murmur (filtered pink noise in overlapping slices)
-for (let t = 0; t < DURATION - 2; t += 1.5) rain.addMono(I.noiseSweep(1.6, 900, 700, { q: 0.5, pink: true }), t, 0.04); // the mamak's night murmur
+for (let t = 0; t < DURATION - 2; t += 1.5) rain.addMono(I.noiseSweep(1.6, 1400, 900, { q: 0.5, pink: true }), t, 0.025); // a soft park breeze
+for (const t of [T(0, 1), T(1, 3), T(3, 2.5), T(7, 2)]) for (let i = 0; i < 3; i++) rain.addMono(I.musicBox(m('E7') + (i % 2) * 3), t + i * 0.09, 0.05); // little birds
 
 
 // pads + soft e-piano chords
@@ -36,14 +37,15 @@ clock.eachStep(6, 9, 8, (t, b, s) => {
 
 // ---------- fx ----------
 for (const t of [ev.heart1, ev.heart2]) fx.addMono(I.heartbeat(), t, 0.9);
-// the tosses: a little whoosh out, a clink on the bottles for the misses
-for (const t of [ev.toss1, ev.toss2, ev.toss3]) fx.addMono(I.paperFwip(0.6, 3), t, 0.2);
-for (const t of [ev.toss1 + BEAT * 1.5, ev.toss2 + BEAT * 1.5]) { fx.addMono(I.woodTick(1.8), t, 0.25); fx.addMono(I.bwomp(), t + 0.1, 0.25); }
-fx.addMono(I.woodTick(1.6), ev.toss3 + BEAT * 0.9, 0.4); // ring 3 bounces off the cat... back at Adam
-fx.addMono(I.thud(80, 0.08), ev.hit, 0.7); fx.addMono(I.woodTick(1.0), ev.hit, 0.6); fx.addMono(I.bwomp(), ev.hit + 0.05, 0.45);
-fx.addMono(I.paperFwip(0.6, 7), ev.win - BEAT * 1.5, 0.2);
+// the peeks: a lid clink and a sizzle each time, darker each time
+for (const t of [ev.lid1, ev.lid2]) { fx.addMono(I.woodTick(2.0), t, 0.25); fx.addMono(I.noiseSweep(0.8, 4000, 2500, { q: 1.5 }), t + 0.05, 0.06); }
+fx.addMono(I.bwomp(), ev.lid2 + BEAT, 0.25);
+// the lid comes off: POOF
+fx.addMono(I.thud(70, 0.1), ev.hit, 0.8); fx.addMono(I.woodTick(1.0), ev.hit, 0.6); fx.addMono(I.subBoom(0.8), ev.hit, 0.4);
+fx.addMono(I.noiseSweep(0.7, 2500, 300, { q: 0.8, pink: true }), ev.hit, 0.3); fx.addMono(I.bwomp(), ev.hit + 0.1, 0.4);
+fx.addMono(I.paperFwip(0.6, 7), ev.scoop, 0.15);
 fx.addMono(I.ting(m('E6')), ev.win, 0.5); fx.addMono(I.woodTick(1.4), ev.win, 0.6); fx.addMono(I.crash(9), ev.win, 0.15);
-fx.addMono(I.thud(90, 0.06), ev.give, 0.5); fx.addMono(I.crash(9), ev.give, 0.25);
+fx.addMono(I.thud(90, 0.06), ev.give, 0.5); fx.addMono(I.woodTick(1.6), ev.give, 0.4); fx.addMono(I.crash(9), ev.give, 0.25);
 ['F5', 'A5', 'C6', 'F6'].forEach((n, i) => { const b = I.musicBox(m(n)); fx.addMono(b, ev.give + i * 0.08, 0.35); verb.addMono(b, ev.give + i * 0.08, 0.3); });
 for (const b of sc.bubbles) fx.addMono(I.pop(1.2), b.t0, 0.25);
 
