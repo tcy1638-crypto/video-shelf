@@ -1,4 +1,4 @@
-// THE SONG (Payung Boy Part 7): a tender, nervous meet-the-mum theme; every effect is tied to an event in score.js.
+// THE SONG (Payung Boy Part 8): a tender, nervous meet-the-dad theme; every effect is tied to an event in score.js.
 const path = require('path');
 const { SR, Bus, reverb, pingpong } = require('./engine/audio/dsp');
 const I = require('./engine/audio/instruments');
@@ -12,12 +12,12 @@ const pad = bus(), keys = bus(), lead = bus(), bass = bus(), fx = bus(), amb = b
 
 // a quiet Sunday afternoon: soft breeze and a few birds
 for (let t = 0; t < DURATION - 2; t += 1.5) amb.addMono(I.noiseSweep(1.6, 1400, 900, { q: 0.5, pink: true }), t, 0.022);
-for (const t of [T(0, 1), T(1, 3), T(7, 2)]) for (let i = 0; i < 3; i++) amb.addMono(I.musicBox(m('E7') + (i % 2) * 3), t + i * 0.09, 0.05);
+for (const t of [T(0, 1), T(7, 2)]) for (let i = 0; i < 3; i++) amb.addMono(I.musicBox(m('E7') + (i % 2) * 3), t + i * 0.09, 0.05);
 
 for (const c of sc.chords) {
   const warm = c.t0 >= ev.give;
   for (const n of c.notes) { const { L, R } = I.padNote(n, c.t1 - c.t0, { cutoff: warm ? 2200 : 1100, attack: 0.6, release: 1.6 }); pad.addStereo(L, R, c.t0, 0.08); }
-  if (c.t0 >= T(2) && c.t0 < T(5)) for (let b = 0; b < 4; b++) { const t = c.t0 + b * BEAT; for (const n of c.notes) keys.addMono(I.pizz(n + 12), t + 0.01 * (n % 3), 0.12); } // tiptoe pizzicato
+  if (c.t0 >= T(2) && c.t0 < T(4)) for (let b = 0; b < 4; b++) { const t = c.t0 + b * BEAT; for (const n of c.notes) keys.addMono(I.pizz(n + 12), t + 0.01 * (n % 3), 0.12); } // tiptoe pizzicato
   if (c.t0 >= T(6)) for (let b = 0; b < 4; b += 2) { const t = c.t0 + b * BEAT; for (const n of c.notes) { const e = I.epiano(n + 12, BEAT * 1.8, { decay: 1.2 }); keys.addMono(e, t + 0.01 * (n % 3), 0.12); verb.addMono(e, t, 0.06); } }
   if (c.t0 >= T(6)) bass.addMono(I.bass(c.bass + 12, (c.t1 - c.t0) * 0.9, { bright: 0.2, sub: 0.6 }), c.t0, 0.45);
 }
@@ -34,14 +34,17 @@ clock.eachStep(7, 9, 8, (t, b, s) => {
 
 // ---------- fx ----------
 for (const t of [ev.heart1, ev.heart2]) fx.addMono(I.heartbeat(), t, 0.9);
-// tok tok: two knocks each time, the second round louder
-for (const [t, g] of [[ev.knock1, 0.45], [ev.knock2, 0.6]]) { fx.addMono(I.woodTick(0.7), t, g); fx.addMono(I.thud(160, 0.04), t, g * 0.6); fx.addMono(I.woodTick(0.7), t + BEAT * 0.5, g); fx.addMono(I.thud(160, 0.04), t + BEAT * 0.5, g * 0.6); }
-fx.addMono(I.noiseSweep(0.6, 700, 1400, { q: 8 }), ev.open, 0.08); // the door creaks open
-// the trip: ADOI!
-fx.addMono(I.thud(70, 0.1), ev.hit, 0.8); fx.addMono(I.woodTick(1.0), ev.hit, 0.6); fx.addMono(I.subBoom(0.8), ev.hit, 0.35); fx.addMono(I.bwomp(), ev.hit + 0.1, 0.35);
-fx.addMono(I.launchWhistle ? I.launchWhistle() : I.whistle(0.8), ev.hit + 0.15, 0.12); // the cake flies up
-// the catch: TANGKAP!
-fx.addMono(I.thwack ? I.thwack() : I.thud(120, 0.05), ev.catch, 0.6); fx.addMono(I.woodTick(1.4), ev.catch, 0.6); fx.addMono(I.ting(m('E6')), ev.catch, 0.4); fx.addMono(I.crash(9), ev.catch, 0.15);
+// tik tik tik: Ayah jumps three pieces, each click a step higher
+ev.jumps.forEach((t, i) => { fx.addMono(I.woodTick(1.4 + i * 0.2), t, 0.5); fx.addMono(I.woodTick(1.6 + i * 0.2), t + 0.12, 0.35); fx.addMono(I.pizz(m('C6') + i * 2), t, 0.12); });
+fx.addMono(I.noiseSweep(0.4, 900, 600, { q: 2 }), ev.turn, 0.06); // the clock ticks on
+for (let t = ev.turn; t < ev.hit - BEAT * 0.5; t += BEAT) fx.addMono(I.woodTick(2.2), t, 0.12);
+// the knee bumps the table: ALAMAK!
+fx.addMono(I.thud(70, 0.1), ev.hit, 0.85); fx.addMono(I.woodTick(1.0), ev.hit, 0.7); fx.addMono(I.subBoom(0.8), ev.hit, 0.3); fx.addMono(I.bwomp(), ev.hit + 0.1, 0.3);
+for (let i = 0; i < 9; i++) fx.addMono(I.woodTick(1.8 + (i % 3) * 0.3), ev.hit + 0.7 + i * 0.06 + (i % 2) * 0.03, 0.18); // pieces rain down
+fx.addMono(I.ting(m('A6')), ev.hit + 0.95, 0.2); // one lands on the kopiah
+// Ayah bursts out laughing: HAHAHA!
+fx.addMono(I.thwack ? I.thwack() : I.thud(120, 0.05), ev.laugh, 0.6); fx.addMono(I.woodTick(1.4), ev.laugh, 0.6); fx.addMono(I.crash(9), ev.laugh, 0.15);
+for (let i = 0; i < 5; i++) fx.addMono(I.pulse(m('A4') - i, 0.09, { duty: 0.4 }), ev.laugh + 0.15 + i * 0.13, 0.07); // ha-ha-ha
 fx.addMono(I.thud(90, 0.06), ev.give, 0.5); fx.addMono(I.woodTick(1.6), ev.give, 0.4); fx.addMono(I.crash(9), ev.give, 0.25);
 ['F5', 'A5', 'C6', 'F6'].forEach((n, i) => { const b = I.musicBox(m(n)); fx.addMono(b, ev.give + i * 0.08, 0.35); verb.addMono(b, ev.give + i * 0.08, 0.3); });
 for (const b of sc.bubbles) fx.addMono(I.pop(1.2), b.t0, 0.25);
