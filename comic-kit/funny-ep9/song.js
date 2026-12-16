@@ -1,4 +1,4 @@
-// THE SONG (Monyet Curi): bouncy cartoon comedy; every SFX is an event from score.js.
+// THE SONG (Sikit Je, Mak Cik): bouncy cartoon comedy; every SFX is an event from score.js.
 const path = require('path');
 const { SR, Bus, reverb } = require('./engine/audio/dsp');
 const I = require('./engine/audio/instruments');
@@ -36,24 +36,26 @@ for (const n of sc.tune) { if (frozen(n.t)) continue; const x = I.pizz(n.midi); 
 // fx
 const wob = (t, n) => { for (let i = 0; i < n; i++) fx.addMono(I.bwomp(), t + i * BEAT * 0.5, 0.3 - i * 0.04); };
 const whoosh = (t, d = 0.45, g = 0.25) => fx.addMono(I.noiseSweep(d, 800, 4000, { q: 1.2, pink: true }), t - d, g);
-const ook = (t, g = 0.2) => { fx.addMono(I.pulse(m('A5'), 0.08, { duty: 0.3, slide: 5 }), t, g); fx.addMono(I.pulse(m('D6'), 0.1, { duty: 0.3, slide: -4 }), t + 0.11, g); };
-const crunch = (t, g) => { for (let i = 0; i < 4; i++) fx.addMono(I.noiseSweep(0.05, 3500 - i * 400, 1800, { q: 1.5 }), t + i * 0.07, g); };
-// the monkey swoops down a beat before each round and snatches on the downbeat
-for (const e of [ev.round1, ev.round2, ev.round3]) { whoosh(e); ook(e - BEAT * 1.5, 0.12); }
-fx.addMono(I.thud(120, 0.05), ev.round1, 0.8); fx.addMono(I.woodTick(1.6), ev.round1, 0.7); fx.addMono(I.pop(1.4), ev.round1 + 0.02, 0.4); wob(ev.round1, 1); // SAMBAR!
-fx.addMono(I.thud(80, 0.08), ev.round2, 0.8); fx.addMono(I.woodTick(1.2), ev.round2, 0.7); crunch(ev.round2 + 0.05, 0.35); wob(ev.round2, 2); // KRUP KRUP!
-for (let t = ev.round2 + 0.7; t < ev.round3 - BEAT * 1.5; t += BEAT) crunch(t, 0.12); // munching up in the tree
-fx.addMono(I.woodTick(0.9), ev.round3, 0.8); fx.addMono(I.thud(60, 0.12), ev.round3, 0.7); fx.addMono(I.boing(), ev.round3 + 0.05, 0.3); // TARIK!
-for (let t = ev.round3 + BEAT; t < ev.freeze - 0.4; t += BEAT) { fx.addMono(I.noiseSweep(0.2, 400, 900, { q: 3 }), t, 0.12); if ((t - ev.round3) / BEAT % 2 < 1) ook(t, 0.08); } // the tug, strain
-fx.addMono(I.noiseSweep(BEAT * 4, 300, 5000, { q: 1.2, shape: (x) => x * x, pink: true }), T(7), 0.2);
+const clank = (t, g) => { fx.addMono(I.ting(m('E6')), t, g); fx.addMono(I.woodTick(2), t, g); };
+// a ladle of rice: whoosh through the air, then a wet PAP on the plate
+const pap = (t, g, p = 1) => { fx.addMono(I.thud(110 * p, 0.06), t, g); fx.addMono(I.woodTick(1.3 * p), t, g * 0.85); fx.addMono(I.noiseSweep(0.07, 3000, 900, { q: 0.8 }), t, g * 0.4); };
+for (const e of [ev.round1, ev.more]) { clank(e - BEAT * 1.5, 0.12); whoosh(e, 0.3, 0.2); }
+pap(ev.round1, 0.85); wob(ev.round1 + 0.04, 1);
+clank(ev.round2 - BEAT * 1.5, 0.12); whoosh(ev.round2, 0.3, 0.2);
+ev.flings.forEach((t, i) => pap(t, 0.85, 1 + i * 0.15)); wob(ev.flings[2] + 0.04, 2); // PAP PAP PAP!
+// round 3: the whole pot, a bang and then a long rattle of rice
+fx.addMono(I.woodTick(0.9), ev.round3, 0.85); fx.addMono(I.thud(60, 0.14), ev.round3, 0.8); fx.addMono(I.boing(), ev.round3 + 0.05, 0.3); clank(ev.round3 + 0.02, 0.2);
+fx.addMono(I.noiseSweep(ev.poured - ev.round3, 2600, 1400, { q: 0.6, pink: true }), ev.round3 + 0.1, 0.16);
+for (let t = ev.round3 + BEAT, i = 0; t < ev.poured; t += BEAT * 0.5, i++) fx.addMono(I.pizz(m('C4') + i * 2), t, 0.22); // the tower climbs
+fx.addMono(I.noiseSweep(BEAT * 2, 300, 4000, { q: 1.2, shape: (x) => x * x, pink: true }), T(7, 1.5), 0.15);
 fx.addMono(I.scratch(), ev.freeze - 0.3, 0.4);
 fx.addMono(I.thud(70, 0.1), ev.freeze, 0.8); fx.addMono(I.woodTick(1.3), ev.freeze, 0.6); // freeze
-for (let i = 0; i < 4; i++) fx.addMono(I.pizz(m('E5') + (i % 2 ? 3 : 0)), ev.freeze + BEAT * (0.5 + i), 0.18); // the baby tiptoes in the silence
-fx.addMono(I.crash(9), ev.win, 0.3); fx.addMono(I.woodTick(1.2), ev.win, 0.6); fx.addMono(I.thud(90, 0.08), ev.win, 0.6); whoosh(ev.win + 0.45, 0.4, 0.15); // MENANG!
-fx.addMono(I.pop(0.8), ev.empty, 0.5); fx.addMono(I.woodTick(1.0), ev.empty, 0.7); fx.addMono(I.thud(70, 0.1), ev.empty, 0.6); // the lid pops
-fx.addMono(I.pulse(m('G4'), 0.25, { duty: 0.5, slide: -1 }), ev.empty + 0.3, 0.14); fx.addMono(I.pulse(m('F#4'), 0.25, { duty: 0.5, slide: -1 }), ev.empty + 0.6, 0.14); fx.addMono(I.pulse(m('F4'), 0.7, { duty: 0.5, slide: -3 }), ev.empty + 0.9, 0.14); // wah wah wah
-fx.addMono(I.woodTick(1.4), ev.reveal, 0.6); ook(ev.reveal + 0.1, 0.2); ook(ev.reveal + BEAT * 2, 0.15);
-for (let t = ev.reveal + BEAT; t < ev.end - 0.3; t += BEAT) crunch(t, 0.1);
+fx.addMono(I.noiseSweep(BEAT * 1.6, 1800, 700, { q: 3 }), ev.freeze + BEAT * 0.4, 0.06); clank(ev.papadom, 0.35); // one papadom floats down: tik
+fx.addMono(I.crash(9), ev.win, 0.3); fx.addMono(I.woodTick(1.2), ev.win, 0.6); fx.addMono(I.thud(90, 0.08), ev.win, 0.6); // HABIS!
+fx.addMono(I.pulse(m('G2'), 0.35, { duty: 0.5, slide: -4 }), ev.win + BEAT, 0.2); // burp
+pap(ev.more, 0.9);
+fx.addMono(I.pulse(m('G4'), 0.25, { duty: 0.5, slide: -1 }), ev.more + 0.5, 0.12); fx.addMono(I.pulse(m('F#4'), 0.25, { duty: 0.5, slide: -1 }), ev.more + 0.8, 0.12); fx.addMono(I.pulse(m('F4'), 0.6, { duty: 0.5, slide: -3 }), ev.more + 1.1, 0.12); // wah wah wah
+for (let i = 0; i < 6; i++) { fx.addMono(I.thud(120 + i * 12, 0.05), ev.reveal + i * BEAT * 0.5, i ? 0.4 : 0.8); fx.addMono(I.woodTick(1.2 + i * 0.12), ev.reveal + i * BEAT * 0.5, i ? 0.3 : 0.7); } // packets stack up
 fx.addMono(I.subBoom(1.2), ev.end, 0.4); fx.addMono(I.crash(9), ev.end, 0.25); fx.addMono(I.woodTick(1.2), ev.end, 0.6);
 ['C5', 'E5', 'G5', 'C6'].forEach((n, i) => fx.addMono(I.marimba(m(n)), ev.end + i * 0.07, 0.4));
 for (const b of sc.bubbles) fx.addMono(I.pop(1.1), b.t0, 0.25);
