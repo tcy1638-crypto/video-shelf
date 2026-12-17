@@ -1,4 +1,4 @@
-// THE SONG (Sikit Je, Mak Cik): bouncy cartoon comedy; every SFX is an event from score.js.
+// THE SONG (WiFi Hilang): bouncy cartoon comedy; every SFX is an event from score.js.
 const path = require('path');
 const { SR, Bus, reverb } = require('./engine/audio/dsp');
 const I = require('./engine/audio/instruments');
@@ -9,7 +9,7 @@ const { T, BEAT, DURATION, m, ev, clock } = sc;
 const N = Math.ceil(DURATION * SR);
 const bus = () => new Bus(N);
 const drums = bus(), bass = bus(), keys = bus(), lead = bus(), fx = bus(), verb = bus();
-const frozen = (t) => t >= ev.freeze && t < ev.win;
+const frozen = (t) => t >= ev.freeze && t < ev.fall;
 
 // drums: light in the intro, fuller each round, none in the freeze
 const kicks = [];
@@ -34,28 +34,30 @@ for (const c of sc.chords) {
 for (const n of sc.tune) { if (frozen(n.t)) continue; const x = I.pizz(n.midi); lead.addMono(x, n.t, 0.5); verb.addMono(x, n.t, 0.1); const y = I.marimba(n.midi, { thock: 0.2 }); lead.addMono(y, n.t, 0.25); }
 
 // fx
-const wob = (t, n) => { for (let i = 0; i < n; i++) fx.addMono(I.bwomp(), t + i * BEAT * 0.5, 0.3 - i * 0.04); };
 const whoosh = (t, d = 0.45, g = 0.25) => fx.addMono(I.noiseSweep(d, 800, 4000, { q: 1.2, pink: true }), t - d, g);
-const clank = (t, g) => { fx.addMono(I.ting(m('E6')), t, g); fx.addMono(I.woodTick(2), t, g); };
-// a ladle of rice: whoosh through the air, then a wet PAP on the plate
-const pap = (t, g, p = 1) => { fx.addMono(I.thud(110 * p, 0.06), t, g); fx.addMono(I.woodTick(1.3 * p), t, g * 0.85); fx.addMono(I.noiseSweep(0.07, 3000, 900, { q: 0.8 }), t, g * 0.4); };
-for (const e of [ev.round1, ev.more]) { clank(e - BEAT * 1.5, 0.12); whoosh(e, 0.3, 0.2); }
-pap(ev.round1, 0.85); wob(ev.round1 + 0.04, 1);
-clank(ev.round2 - BEAT * 1.5, 0.12); whoosh(ev.round2, 0.3, 0.2);
-ev.flings.forEach((t, i) => pap(t, 0.85, 1 + i * 0.15)); wob(ev.flings[2] + 0.04, 2); // PAP PAP PAP!
-// round 3: the whole pot, a bang and then a long rattle of rice
-fx.addMono(I.woodTick(0.9), ev.round3, 0.85); fx.addMono(I.thud(60, 0.14), ev.round3, 0.8); fx.addMono(I.boing(), ev.round3 + 0.05, 0.3); clank(ev.round3 + 0.02, 0.2);
-fx.addMono(I.noiseSweep(ev.poured - ev.round3, 2600, 1400, { q: 0.6, pink: true }), ev.round3 + 0.1, 0.16);
-for (let t = ev.round3 + BEAT, i = 0; t < ev.poured; t += BEAT * 0.5, i++) fx.addMono(I.pizz(m('C4') + i * 2), t, 0.22); // the tower climbs
+const beeps = (t, n, g = 0.16) => { for (let i = 0; i < n; i++) fx.addMono(I.pulse(m('C6') + i * 4, 0.09, { duty: 0.25 }), t + i * 0.1, g); }; // one beep per signal bar
+const lose = (t) => { fx.addMono(I.pulse(m('E5'), 0.14, { duty: 0.5 }), t, 0.12); fx.addMono(I.pulse(m('A4'), 0.3, { duty: 0.5, slide: -3 }), t + 0.15, 0.12); };
+const land = (t, g, p = 1) => { fx.addMono(I.woodTick(1.1 * p), t, g); fx.addMono(I.thud(100 * p, 0.07), t, g * 0.9); };
+lose(ev.lost); lose(ev.drop1); lose(ev.drop2);
+for (const e of [ev.round1, ev.round2]) { fx.addMono(I.boing(), e - BEAT * 0.9, 0.2); whoosh(e - 0.03, 0.25, 0.16); } // he jumps, the furniture slides in
+land(ev.round1, 0.9); beeps(ev.round1 + BEAT, 1);
+land(ev.round2, 0.95, 0.85); beeps(ev.round2 + BEAT, 2);
+whoosh(ev.round3 - 0.03, 0.3, 0.2);
+fx.addMono(I.thud(70, 0.12), ev.round3, 0.9); fx.addMono(I.woodTick(0.8), ev.round3, 1); fx.addMono(I.snare({ snap: 0.8 }), ev.round3, 0.3); beeps(ev.round3 + BEAT * 1.3, 3);
+for (let t = ev.wobble, i = 0; t < ev.freeze - BEAT; t += BEAT * 0.5, i++) fx.addMono(I.woodTick(0.7 + (i % 2) * 0.2), t, 0.25 + i * 0.03); // the tower creaks
 fx.addMono(I.noiseSweep(BEAT * 2, 300, 4000, { q: 1.2, shape: (x) => x * x, pink: true }), T(7, 1.5), 0.15);
 fx.addMono(I.scratch(), ev.freeze - 0.3, 0.4);
 fx.addMono(I.thud(70, 0.1), ev.freeze, 0.8); fx.addMono(I.woodTick(1.3), ev.freeze, 0.6); // freeze
-fx.addMono(I.noiseSweep(BEAT * 1.6, 1800, 700, { q: 3 }), ev.freeze + BEAT * 0.4, 0.06); clank(ev.papadom, 0.35); // one papadom floats down: tik
-fx.addMono(I.crash(9), ev.win, 0.3); fx.addMono(I.woodTick(1.2), ev.win, 0.6); fx.addMono(I.thud(90, 0.08), ev.win, 0.6); // HABIS!
-fx.addMono(I.pulse(m('G2'), 0.35, { duty: 0.5, slide: -4 }), ev.win + BEAT, 0.2); // burp
-pap(ev.more, 0.9);
-fx.addMono(I.pulse(m('G4'), 0.25, { duty: 0.5, slide: -1 }), ev.more + 0.5, 0.12); fx.addMono(I.pulse(m('F#4'), 0.25, { duty: 0.5, slide: -1 }), ev.more + 0.8, 0.12); fx.addMono(I.pulse(m('F4'), 0.6, { duty: 0.5, slide: -3 }), ev.more + 1.1, 0.12); // wah wah wah
-for (let i = 0; i < 6; i++) { fx.addMono(I.thud(120 + i * 12, 0.05), ev.reveal + i * BEAT * 0.5, i ? 0.4 : 0.8); fx.addMono(I.woodTick(1.2 + i * 0.12), ev.reveal + i * BEAT * 0.5, i ? 0.3 : 0.7); } // packets stack up
+fx.addMono(I.pulse(m('C6'), BEAT * 1.4, { duty: 0.5, slide: -9 }), ev.cicak - BEAT * 1.4, 0.05); fx.addMono(I.ting(m('E6')), ev.cicak, 0.3); fx.addMono(I.woodTick(2), ev.cicak, 0.4); // one tiny cicak: tik
+// GEDEBUK! everything comes down
+fx.addMono(I.thud(50, 0.2), ev.fall, 1); fx.addMono(I.woodTick(0.7), ev.fall, 0.9); fx.addMono(I.crash(9), ev.fall, 0.35);
+for (let i = 0; i < 5; i++) { fx.addMono(I.woodTick(0.8 + i * 0.2), ev.fall + 0.14 + i * 0.1, 0.45 - i * 0.07); }
+fx.addMono(I.ting(m('A5')), ev.fall + BEAT * 1.5, 0.22); // the tin lid settles
+for (let i = 0; i < 4; i++) fx.addMono(I.musicBox(m('E6') + (i % 2) * 2), ev.fall + BEAT * (1.5 + i * 0.5), 0.12); // birds round his head
+fx.addMono(I.woodTick(1.4), ev.plug, 0.9); fx.addMono(I.thud(110, 0.06), ev.plug, 0.7); fx.addMono(I.ting(m('G5')), ev.plug, 0.2);
+fx.addMono(I.tvClick(), ev.back, 0.5); beeps(ev.back + 0.04, 4, 0.14); // plugged in again: four bars
+fx.addMono(I.thud(80, 0.1), ev.dead, 0.9); fx.addMono(I.woodTick(1), ev.dead, 0.8);
+[['G4', 0.25, 0], ['F#4', 0.25, 0.3], ['F4', 0.7, 0.6]].forEach(([n, d, o]) => fx.addMono(I.pulse(m(n), d, { duty: 0.5, slide: -1 }), ev.dead + 0.25 + o, 0.13)); // wah wah wah
 fx.addMono(I.subBoom(1.2), ev.end, 0.4); fx.addMono(I.crash(9), ev.end, 0.25); fx.addMono(I.woodTick(1.2), ev.end, 0.6);
 ['C5', 'E5', 'G5', 'C6'].forEach((n, i) => fx.addMono(I.marimba(m(n)), ev.end + i * 0.07, 0.4));
 for (const b of sc.bubbles) fx.addMono(I.pop(1.1), b.t0, 0.25);
