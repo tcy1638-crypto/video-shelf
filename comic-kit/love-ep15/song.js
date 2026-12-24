@@ -1,4 +1,4 @@
-// THE SONG (Payung Boy Part 14): a cosy music box, heartbeats, a ribbon ZRRRT and spin, a BALUT thump, a bow sparkle, the umbrella pop,
+// THE SONG (Payung Boy Part 15): a cosy music box, heartbeats, a held breath, the button PUP, a teacup PLUP, a sewing sparkle, SEDONDON,
 // then the warm theme; every effect is tied to score.js.
 const path = require('path');
 const { SR, Bus, reverb, pingpong } = require('./engine/audio/dsp');
@@ -11,9 +11,9 @@ const N = Math.ceil(DURATION * SR);
 const bus = () => new Bus(N);
 const pad = bus(), keys = bus(), lead = bus(), bass = bus(), fx = bus(), verb = bus(), dly = bus(), drums = bus();
 
-const hush = (t) => t >= ev.balut && t < ev.balut + BEAT * 2; // the wrapped-up beat
+const hush = (t) => t >= ev.plink && t < ev.plink + BEAT * 2; // the deadpan teacup beat
 for (const c of sc.chords) {
-  const warm = c.t0 >= ev.payung;
+  const warm = c.t0 >= ev.sedondon;
   for (const n of c.notes) { if (hush(c.t0)) continue; const { L, R } = I.padNote(n, c.t1 - c.t0, { cutoff: warm ? 2200 : 1100, attack: 0.6, release: 1.6 }); pad.addStereo(L, R, c.t0, 0.08); }
   if (c.t0 >= T(1) && c.t0 < T(3)) for (let b = 0; b < 4; b++) { const t = c.t0 + b * BEAT; for (const n of c.notes) keys.addMono(I.pizz(n + 12), t + 0.01 * (n % 3), 0.11); }
   if (c.t0 >= T(6)) for (let b = 0; b < 4; b += 2) { const t = c.t0 + b * BEAT; for (const n of c.notes) { const e = I.epiano(n + 12, BEAT * 1.8, { decay: 1.2 }); keys.addMono(e, t + 0.01 * (n % 3), 0.12); verb.addMono(e, t, 0.06); } }
@@ -31,22 +31,26 @@ clock.eachStep(7, 9, 8, (t, b, s) => {
 
 // ---------- fx ----------
 for (const t of sc.heartbeats) fx.addMono(I.heartbeat(), t, 0.55);
-// ZRRRT! the ribbon whips off the roll, then a spinning whirr
-fx.addMono(I.woodTick(1.7), ev.pull, 1); fx.addMono(I.thud(160, 0.04), ev.pull, 0.6);
-fx.addMono(I.noiseSweep(0.5, 1500, 6000, { q: 2 }), ev.pull + 0.01, 0.12);
-for (let k = 0; k < 6; k++) fx.addMono(I.paperFwip(1 + k * 0.1), ev.pull + BEAT * 0.6 + k * BEAT * 0.5, 0.25);
-// BALUT! a soft cartoon thump
-fx.addMono(I.thud(120, 0.06), ev.balut, 1); fx.addMono(I.woodTick(1.0), ev.balut, 1); fx.addMono(I.pop(0.9), ev.balut, 0.5);
-fx.addMono(I.pulse(m('G4'), 0.5, { duty: 0.3, slide: -5 }), ev.balut + BEAT, 0.07);
+// the held breath: a rising whistle while he puffs up
+fx.addMono(I.noiseSweep(BEAT * 1.5, 400, 1800, { q: 4 }), ev.show, 0.05);
+fx.addMono(I.noiseSweep(BEAT * 2.5, 600, 2600, { q: 5, shape: (x) => x }), ev.touch + BEAT, 0.05);
+// PUP! the button shoots off, then flies (a little whistle)
+fx.addMono(I.woodTick(1.9), ev.pop, 1); fx.addMono(I.thud(170, 0.04), ev.pop, 0.7); fx.addMono(I.pop(2600), ev.pop, 0.5);
+fx.addMono(I.noiseSweep(0.4, 300, 80, { q: 1, pink: true }), ev.pop + 0.02, 0.12); // his breath out
+fx.addMono(I.whistle(0.9), ev.pop + 0.15, 0.08);
+// PLUP! into the teacup
+fx.addMono(I.thud(140, 0.05), ev.plink, 0.9); fx.addMono(I.woodTick(1.4), ev.plink, 1); fx.addMono(I.pop(900), ev.plink + 0.01, 0.5);
+fx.addMono(I.ting(m('E6')), ev.plink + 0.04, 0.12);
+fx.addMono(I.pulse(m('G4'), 0.5, { duty: 0.3, slide: -5 }), ev.plink + BEAT, 0.06);
 // her footsteps over to him
-for (let t = ev.step; t < ev.bow - 0.15; t += BEAT * 0.5) fx.addMono(I.thud(220, 0.03), t, 0.12);
-// REBEN! a bow sparkle
-fx.addMono(I.woodTick(1.8), ev.bow, 0.9); fx.addMono(I.thud(140, 0.04), ev.bow, 0.6); fx.addMono(I.pop(1.4), ev.bow, 0.4);
-['C6', 'E6', 'G6', 'C7'].forEach((n, i) => { const b = I.musicBox(m(n)); fx.addMono(b, ev.bow + 0.05 + i * 0.07, 0.28); verb.addMono(b, ev.bow + i * 0.07, 0.2); });
-// PAYUNG! the umbrella pops open
-fx.addMono(I.thud(110, 0.05), ev.payung, 0.8); fx.addMono(I.woodTick(1.6), ev.payung, 1); fx.addMono(I.pop(1.4), ev.payung, 0.5); fx.addMono(I.paperFwip(0.8), ev.payung, 0.5);
-['F5', 'A5', 'C6', 'F6'].forEach((n, i) => { const b = I.musicBox(m(n)); fx.addMono(b, ev.payung + i * 0.08, 0.35); verb.addMono(b, ev.payung + i * 0.08, 0.3); });
-for (const b of sc.bubbles) fx.addMono(I.pop(1.2), b.t0, 0.22);
+for (let t = ev.step; t < ev.jahit - 0.15; t += BEAT * 0.5) fx.addMono(I.thud(220, 0.03), t, 0.12);
+// JAHIT! a sewing sparkle
+fx.addMono(I.woodTick(1.8), ev.jahit, 0.9); fx.addMono(I.thud(140, 0.04), ev.jahit, 0.6); fx.addMono(I.pop(1800), ev.jahit, 0.4);
+['C6', 'E6', 'G6', 'C7'].forEach((n, i) => { const b = I.musicBox(m(n)); fx.addMono(b, ev.jahit + 0.05 + i * 0.07, 0.28); verb.addMono(b, ev.jahit + i * 0.07, 0.2); });
+// SEDONDON! the umbrella cloth reveal
+fx.addMono(I.thud(110, 0.05), ev.sedondon, 0.8); fx.addMono(I.woodTick(1.6), ev.sedondon, 1); fx.addMono(I.pop(1500), ev.sedondon, 0.5); fx.addMono(I.paperFwip(0.8), ev.sedondon, 0.5);
+['F5', 'A5', 'C6', 'F6'].forEach((n, i) => { const b = I.musicBox(m(n)); fx.addMono(b, ev.sedondon + i * 0.08, 0.35); verb.addMono(b, ev.sedondon + i * 0.08, 0.3); });
+for (const b of sc.bubbles) fx.addMono(I.pop(2200), b.t0, 0.18);
 
 MIX.sidechain([pad, bass], kicks, { depth: 0.3 });
 const stems = { pad, keys, lead, bass, drums, fx, verb: reverb(verb, { room: 0.86, damp: 0.35 }), dly: pingpong(dly, BEAT * 0.75, 0.35, 3500) };
