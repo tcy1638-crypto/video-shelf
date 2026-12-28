@@ -1,5 +1,5 @@
-// THE SONG (Lif Penuh!): bouncy office-comedy; the lift's 3-2-1 blips, every DING-dong + door slide, the stairs dash, the freeze, the
-// phone buzz and the door slam are events from score.js.
+// THE SONG (Kedai Gunting!): bouncy barber-shop comedy; the clipper snips, the TV crowd swells, every ZZZT on the hits, the mirror,
+// the freeze, the shiny TING, the boing and the camera KLIK are events from score.js.
 const path = require('path');
 const { SR, Bus, reverb } = require('./engine/audio/dsp');
 const I = require('./engine/audio/instruments');
@@ -33,34 +33,33 @@ for (const c of sc.chords) {
 for (const n of sc.tune) { if (quiet(n.t)) continue; const x = I.pizz(n.midi); lead.addMono(x, n.t, 0.5); verb.addMono(x, n.t, 0.1); const y = I.marimba(n.midi, { thock: 0.2 }); lead.addMono(y, n.t, 0.25); }
 
 // ---------- fx ----------
-// the call-button press
-fx.addMono(I.woodTick(2.2), ev.press, 0.5); fx.addMono(I.pop(1800), ev.press, 0.25);
-// the floor countdown blips (3-2-1)
-for (const c of sc.counts) fx.addMono(I.bell(c.n === 1 ? 1320 : 990, 0.06, 1.6), c.t, 0.14);
-// every visit: DING-dong + the doors whoosh open; the reveal gets bigger each round
-for (const L of sc.lift) {
-  fx.addMono(I.bell(1568, 0.5, 1.2), L.open, 0.35); fx.addMono(I.bell(1245, 0.6, 1.2), L.open + 0.22, 0.3);
-  fx.addMono(I.thud(140 - 20 * Math.min(L.lvl, 3), 0.05), L.open, 0.7); fx.addMono(I.woodTick(1.6), L.open, 1);
-  fx.addMono(I.noiseSweep(0.25, 1200, 3000, { q: 0.7, pink: true }), L.open, 0.12);
-  if (L.lvl >= 2 && L.lvl < 4) fx.addMono(I.boing(), L.open + 0.05, 0.12 + 0.05 * L.lvl);
-  if (L.lvl === 3) { fx.addMono(I.crash(9), L.open, 0.22); fx.addMono(I.subBoom(0.8), L.open, 0.35); }
-  if (!L.slam) fx.addMono(I.noiseSweep(0.35, 3000, 900, { q: 0.7, pink: true }), L.close, 0.1); // doors slide shut
+// "Kemas sikit je": the cape whips on
+fx.addMono(I.paperFwip(0.9), T(0, 1), 0.3);
+// gentle trims between rounds: a short clipper buzz + a snip
+for (const t of sc.snips) { fx.addMono(I.pulse(m('A2'), 0.12, { duty: 0.3 }), t, 0.05); fx.addMono(I.woodTick(2.4), t, 0.12); }
+// each TV moment: the crowd swells on the 2 beats before (ending a beat early), then ON the hit the barber jumps + ZZZT!
+for (const R of sc.rounds) {
+  fx.addMono(I.noiseSweep(BEAT * 1.4, 600, 2400, { q: 0.6, pink: true }), R.t - BEAT * 2, 0.05 + 0.02 * R.lvl);
+  fx.addMono(I.thud(140 - 20 * R.lvl, 0.05), R.t, 0.8); fx.addMono(I.woodTick(1.6), R.t, 1);
+  fx.addMono(I.pulse(m('A1'), 0.25 + 0.15 * R.lvl, { duty: 0.25 }), R.t + 0.02, 0.18); fx.addMono(I.pulse(m('A2'), 0.25 + 0.15 * R.lvl, { duty: 0.4 }), R.t + 0.02, 0.1);
+  if (R.lvl === 1) fx.addMono(I.noiseSweep(0.8, 1800, 500, { q: 0.6, pink: true }), R.t + 0.1, 0.12); // the crowd: ohhh
+  if (R.lvl === 2) fx.addMono(I.whistle(0.4), R.t + 0.05, 0.25); // referee whistle
+  if (R.lvl === 3) { fx.addMono(I.crash(9), R.t, 0.25); fx.addMono(I.subBoom(0.8), R.t, 0.35); fx.addMono(I.noiseSweep(1.6, 900, 3500, { q: 0.4, pink: true }), R.t + 0.05, 0.2); }
 }
-// TANGGA! the dash: whoosh + running steps
-fx.addMono(I.paperFwip(0.8), ev.tangga, 0.3); fx.addMono(I.woodTick(1.3), ev.tangga, 0.8); fx.addMono(I.thud(120, 0.04), ev.tangga, 0.6);
-for (let k = 0; k < 6; k++) fx.addMono(I.woodTick(1.0 + (k % 2) * 0.3), ev.tangga + 0.1 + k * BEAT * 0.25, 0.18);
-fx.addMono(I.paperFwip(0.8), ev.floor15, 0.25);
-for (let k = 0; k < 4; k++) fx.addMono(I.woodTick(1.0 + (k % 2) * 0.3), ev.floor15 + 0.05 + k * BEAT * 0.12, 0.15);
-// the freeze: record scratch + panting
+// SIAP! the mirror comes up
+fx.addMono(I.paperFwip(0.8), ev.siap, 0.3); fx.addMono(I.bell(1760, 0.3, 1.4), ev.siap, 0.15); fx.addMono(I.woodTick(1.4), ev.siap, 0.6);
+// the freeze: record scratch
 fx.addMono(I.scratch(), ev.freeze - 0.3, 0.4);
 fx.addMono(I.thud(70, 0.1), ev.freeze, 0.8); fx.addMono(I.woodTick(1.3), ev.freeze, 0.6);
-for (let k = 0; k < 4; k++) fx.addMono(I.noiseSweep(0.2, 900, 2200, { q: 1, pink: true }), ev.freeze + 0.3 + k * BEAT * 0.9, 0.08);
-// the phone buzzes
-for (let k = 0; k < 3; k++) fx.addMono(I.pulse(m('A2'), 0.09, { duty: 0.5 }), ev.kawan + k * 0.12, 0.25);
-fx.addMono(I.thud(90, 0.06), ev.kawan, 0.9); fx.addMono(I.woodTick(1.1), ev.kawan, 0.9);
-// ALAMAK! the doors slam in his face, sad trombone
-fx.addMono(I.thud(110, 0.08), ev.smug, 1); fx.addMono(I.woodTick(1.9), ev.smug, 1); fx.addMono(I.subBoom(0.6), ev.smug, 0.3);
-[['G4', 0.25, 0.9], ['F#4', 0.25, 1.2], ['F4', 0.8, 1.5]].forEach(([n, d, o]) => fx.addMono(I.pulse(m(n), d, { duty: 0.5, slide: -1 }), ev.smug + o, 0.1));
+// BOTAK?! the reveal: a shiny TING on the bald head
+fx.addMono(I.thud(100, 0.07), ev.stand, 1); fx.addMono(I.woodTick(1.9), ev.stand, 1);
+fx.addMono(I.ting(m('E7')), ev.stand + 0.05, 0.2); fx.addMono(I.bell(2637, 0.4, 1.2), ev.stand + 0.05, 0.12);
+// ADIK?! the little brother jumps up
+fx.addMono(I.boing(), ev.kawan, 0.25); fx.addMono(I.thud(120, 0.05), ev.kawan, 0.8); fx.addMono(I.woodTick(1.2), ev.kawan, 0.8);
+// KLIK! the family photo
+fx.addMono(I.tvClick(), ev.smug, 0.8); fx.addMono(I.woodTick(2.2), ev.smug, 1); fx.addMono(I.thud(110, 0.05), ev.smug, 0.6);
+fx.addMono(I.noiseSweep(0.3, 5000, 2000, { q: 0.6, pink: true }), ev.smug, 0.12);
+[['G4', 0.25, 0.6], ['F#4', 0.25, 0.9], ['F4', 0.8, 1.2]].forEach(([n, d, o]) => fx.addMono(I.pulse(m(n), d, { duty: 0.5, slide: -1 }), ev.smug + o, 0.08));
 fx.addMono(I.subBoom(1.2), ev.end, 0.4); fx.addMono(I.crash(9), ev.end, 0.25); fx.addMono(I.woodTick(1.2), ev.end, 0.6);
 ['C5', 'E5', 'G5', 'C6'].forEach((n, i) => fx.addMono(I.marimba(m(n)), ev.end + i * 0.07, 0.4));
 for (const b of sc.bubbles) fx.addMono(I.pop(2200), b.t0, 0.2);
