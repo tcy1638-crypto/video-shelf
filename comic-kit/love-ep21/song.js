@@ -1,5 +1,5 @@
-// THE SONG (Payung Boy Part 20): a rainy music-box theme over soft rain, little meows, the umbrella pop, the gutter plik-plik and the
-// BYURR splash, a gentle 'basah' tuba, then the warm theme with a purr and heartbeats; all from score.js.
+// THE SONG (Payung Boy Part 21): a sunny music-box theme with birdsong, Atuk's calls, footsteps to the gate, the hand-over pop, the
+// LOMPAT boing, Atuk's HAHAHA trumpet, the bowl chime, then the warm theme with a purr and heartbeats; all from score.js.
 const path = require('path');
 const { SR, Bus, reverb, pingpong } = require('./engine/audio/dsp');
 const I = require('./engine/audio/instruments');
@@ -11,11 +11,11 @@ const N = Math.ceil(DURATION * SR);
 const bus = () => new Bus(N);
 const pad = bus(), keys = bus(), lead = bus(), bass = bus(), fx = bus(), amb = bus(), verb = bus(), dly = bus(), drums = bus();
 
-// steady rain the whole way (softer once they're inside)
-for (let t = 0; t < DURATION - 0.5; t += 1.5) amb.addMono(I.noiseSweep(2.0, 2500, 3500, { q: 0.3, pink: true, shape: (x) => Math.sin(Math.PI * x) ** 0.4 }), t, t >= ev.masuk ? 0.025 : 0.045);
+// morning birdsong now and then
+for (let t = 0.8; t < ev.end; t += 3.1) [0, 0.12, 0.24].forEach((o, i) => amb.addMono(I.pulse(m(i === 1 ? 'E7' : 'C7'), 0.07, { duty: 0.2, slide: 0.3 }), t + o, 0.02));
 
 for (const c of sc.chords) {
-  const warm = c.t0 >= ev.masuk;
+  const warm = c.t0 >= ev.bowl;
   for (const n of c.notes) { const { L, R } = I.padNote(n, c.t1 - c.t0, { cutoff: warm ? 2200 : 1100, attack: 0.6, release: 1.6 }); pad.addStereo(L, R, c.t0, 0.08); }
   if (c.t0 >= T(3) && c.t0 < T(6)) for (let b = 0; b < 4; b++) { const t = c.t0 + b * BEAT; for (const n of c.notes) keys.addMono(I.pizz(n + 12), t + 0.01 * (n % 3), 0.09); }
   if (c.t0 >= T(6)) for (let b = 0; b < 4; b += 2) { const t = c.t0 + b * BEAT; for (const n of c.notes) { const e = I.epiano(n + 12, BEAT * 1.8, { decay: 1.2 }); keys.addMono(e, t + 0.01 * (n % 3), 0.12); verb.addMono(e, t, 0.06); } }
@@ -33,22 +33,23 @@ clock.eachStep(7, 9, 8, (t, b, s) => {
 });
 
 // ---------- fx ----------
-// little wet meows: a soft sliding pulse
+// Atuk calls 'Oyen! Oyen!': a two-note call on a soft reed
+for (const t of sc.calls) { fx.addMono(I.brassNote(m('A4'), 0.18), t, 0.08); fx.addMono(I.brassNote(m('F4'), 0.3), t + 0.22, 0.08); }
+// little meows
 for (const t of sc.meows) { fx.addMono(I.pulse(m('A5'), 0.32, { duty: 0.3, slide: -0.4 }), t, 0.05); fx.addMono(I.pizz(m('E6')), t, 0.08); }
-// he runs out: quick footsteps on the wet porch
-for (let k = 0; k < 4; k++) fx.addMono(I.woodTick(1.1 + 0.1 * (k % 2)), ev.lari + k * BEAT * 0.5, 0.25);
-// PAYUNG! the umbrella snaps open over the cat
-fx.addMono(I.pop(1400), ev.payung, 0.5); fx.addMono(I.paperFwip(0.8), ev.payung, 0.35); fx.addMono(I.thud(130, 0.05), ev.payung, 0.8); fx.addMono(I.woodTick(1.8), ev.payung, 0.9);
-['F5', 'A5', 'C6'].forEach((n, i) => { const b = I.musicBox(m(n)); fx.addMono(b, ev.payung + 0.05 + i * 0.08, 0.3); verb.addMono(b, ev.payung + i * 0.08, 0.25); });
-// plik... plik... (ending a beat before the gush)
-for (const t of sc.pliks) { fx.addMono(I.ting(m('G6')), t, 0.18); fx.addMono(I.pizz(m('D6')), t, 0.12); }
-// BYURR! the gush
-fx.addMono(I.thud(90, 0.08), ev.byur, 1); fx.addMono(I.woodTick(1.5), ev.byur, 1); fx.addMono(I.subBoom(0.6), ev.byur, 0.3);
-fx.addMono(I.noiseSweep(1.0, 3000, 600, { q: 0.4, pink: true }), ev.byur + 0.01, 0.35);
-[['D3', 0.3, 0.9], ['C#3', 0.3, 1.25], ['C3', 0.8, 1.6]].forEach(([n, d, o]) => fx.addMono(I.brassNote(m(n), d), ev.byur + o, 0.18)); // ...basah
-// five minutes later: a soft cut chime
-fx.addMono(I.bell(1568, 0.4, 1.2), ev.masuk, 0.15); fx.addMono(I.paperFwip(0.7), ev.masuk, 0.2);
-// PURRR! the nuzzle: a warm chime + purr, then heartbeats
+// footsteps to the gate
+for (let k = 0; k < 4; k++) fx.addMono(I.woodTick(1.1 + 0.1 * (k % 2)), ev.lari + k * BEAT * 0.5, 0.2);
+// the hand-over: a soft pop
+fx.addMono(I.pop(1400), ev.give, 0.5); fx.addMono(I.thud(130, 0.05), ev.give, 0.7); fx.addMono(I.woodTick(1.8), ev.give, 0.8);
+// LOMPAT! a rising boing (ends before the landing), then the landing
+fx.addMono(I.pulse(m('C5'), 0.34, { duty: 0.4, slide: 1.0 }), ev.lompat - 0.42, 0.05);
+fx.addMono(I.thud(110, 0.06), ev.lompat, 1); fx.addMono(I.woodTick(1.5), ev.lompat, 1); fx.addMono(I.pop(900), ev.lompat, 0.4);
+['G5', 'C6', 'E6'].forEach((n, i) => { const b = I.musicBox(m(n)); fx.addMono(b, ev.lompat + 0.08 + i * 0.07, 0.25); verb.addMono(b, ev.lompat + i * 0.07, 0.2); });
+// HAHAHA! Atuk's laugh: three bouncy brass notes
+[['C4', 0], ['C4', 0.18], ['E4', 0.36]].forEach(([n, o]) => fx.addMono(I.brassNote(m(n), 0.14), ev.haha + o, 0.14)); fx.addMono(I.woodTick(1.3), ev.haha, 0.5);
+// the bowl: a warm chime
+fx.addMono(I.bell(1568, 0.4, 1.2), ev.bowl, 0.15); fx.addMono(I.ting(m('G6')), ev.bowl + 0.05, 0.12);
+// KELUARGA! a warm chime + purr, then heartbeats
 fx.addMono(I.woodTick(2.0), ev.sweet, 0.8); fx.addMono(I.thud(140, 0.05), ev.sweet, 0.8);
 ['C6', 'E6', 'G6', 'C7'].forEach((n, i) => { const b = I.musicBox(m(n)); fx.addMono(b, ev.sweet + 0.06 + i * 0.07, 0.3); verb.addMono(b, ev.sweet + i * 0.07, 0.3); });
 for (let k = 0; k < 6; k++) fx.addMono(I.noiseSweep(0.18, 150, 260, { q: 1.5, pink: true }), ev.sweet + 0.3 + k * 0.22, 0.09);

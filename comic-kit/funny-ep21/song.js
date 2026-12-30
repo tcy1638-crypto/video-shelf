@@ -1,5 +1,6 @@
-// THE SONG (Bakar Satay!): bouncy backyard comedy; the fan flaps, PUFF, the big ASAP whoomph, the fan switch + WHOOSH, the mirror-bright
-// SIAP, the freeze scratch, the MENTAH sad trombone, the PAK CIK ding, the midnight fireworks: every one an event from score.js.
+// THE SONG (Main Wau!): bouncy padang comedy; a falling whistle into BUKK, wind gusts before each bigger round, the TARIK zip, the
+// TERBANG rising whoosh, the SIAP bell, the freeze scratch, the PUTUS snap + puddle splash + sad trombone, the PLASTIK ding and the
+// ALAMAK bwomp: every one an event from score.js.
 const path = require('path');
 const { SR, Bus, reverb } = require('./engine/audio/dsp');
 const I = require('./engine/audio/instruments');
@@ -31,30 +32,32 @@ for (const c of sc.chords) clock.eachStep(0, 13, 4, (t) => { if (t >= c.t0 && t 
 for (const n of sc.tune) { if (quiet(n.t)) continue; const x = I.pizz(n.midi); lead.addMono(x, n.t, 0.5); verb.addMono(x, n.t, 0.1); const y = I.marimba(n.midi, { thock: 0.2 }); lead.addMono(y, n.t, 0.25); }
 
 // ---------- fx ----------
-// the wet charcoal hisses quietly now and then
-for (let t = 0.5; t < ev.siap; t += 2.3) fx.addMono(I.noiseSweep(0.9, 2500, 4000, { q: 0.5, pink: true }), t, 0.025);
-// fan flaps on the 8ths before each round (ending before the hit)
-for (const f of sc.flaps) fx.addMono(I.paperFwip(f.lvl === 2 ? 0.6 : 1.0), f.t, f.lvl === 2 ? 0.28 : 0.18);
+// a breezy wind bed now and then
+for (let t = 0.5; t < ev.stand; t += 2.3) fx.addMono(I.noiseSweep(1.4, 600, 1400, { q: 0.4, pink: true, shape: (x) => Math.sin(Math.PI * x) }), t, 0.03);
+// round 1: the kite whistles down onto his head (ends before the hit)
+fx.addMono(I.pulse(m('C6'), BEAT * 0.9, { duty: 0.4, slide: -0.6 }), ev.r1 - BEAT, 0.05);
+// gusts on the 8ths before rounds 2 + 3
+for (const g of sc.gusts) fx.addMono(I.paperFwip(g.lvl === 3 ? 0.6 : 0.9), g.t, g.lvl === 3 ? 0.3 : 0.2);
 for (const R of sc.rounds) {
   fx.addMono(I.thud(150 - 25 * R.lvl, 0.05), R.t, 0.8); fx.addMono(I.woodTick(1.6), R.t, 1);
-  if (R.lvl === 1) { fx.addMono(I.pop(900), R.t, 0.5); fx.addMono(I.noiseSweep(0.5, 1200, 400, { q: 0.6, pink: true }), R.t + 0.02, 0.18); fx.addMono(I.pulse(m('E4'), 0.12, { duty: 0.3 }), R.t + 0.35, 0.06); fx.addMono(I.pulse(m('E4'), 0.12, { duty: 0.3 }), R.t + 0.6, 0.06); }
-  if (R.lvl === 2) { fx.addMono(I.subBoom(0.6), R.t, 0.4); fx.addMono(I.noiseSweep(1.2, 900, 250, { q: 0.5, pink: true }), R.t + 0.02, 0.3); fx.addMono(I.bwomp(), R.t + 0.1, 0.12); }
-  if (R.lvl === 3) { fx.addMono(I.tvClick(), R.t, 0.7); fx.addMono(I.crash(9), R.t, 0.22); fx.addMono(I.noiseSweep(1.6, 500, 3200, { q: 0.4, pink: true }), R.t + 0.04, 0.3); fx.addMono(I.pulse(m('A2'), 1.6, { duty: 0.4 }), R.t + 0.05, 0.04); }
+  if (R.lvl === 1) { fx.addMono(I.pop(700), R.t, 0.5); fx.addMono(I.pulse(m('E4'), 0.12, { duty: 0.3 }), R.t + 0.35, 0.06); fx.addMono(I.pulse(m('C4'), 0.12, { duty: 0.3 }), R.t + 0.6, 0.06); }
+  if (R.lvl === 2) { fx.addMono(I.noiseSweep(0.5, 800, 3000, { q: 0.6, pink: true }), R.t + 0.02, 0.3); fx.addMono(I.pulse(m('G4'), 0.4, { duty: 0.3, slide: 0.8 }), R.t + 0.03, 0.05); fx.addMono(I.pop(1800), R.t + 0.35, 0.3); }
+  if (R.lvl === 3) { fx.addMono(I.crash(9), R.t, 0.22); fx.addMono(I.noiseSweep(1.6, 400, 3500, { q: 0.4, pink: true }), R.t + 0.04, 0.35); fx.addMono(I.pulse(m('C5'), 0.9, { duty: 0.4, slide: 1.0 }), R.t + 0.05, 0.05); }
 }
-fx.addMono(I.pop(1400), ev.fan, 0.3);
+fx.addMono(I.pop(1400), ev.wau, 0.3); fx.addMono(I.pop(1100), sc.T(3, 2), 0.25);
 // SIAP!
 fx.addMono(I.bell(1760, 0.3, 1.4), ev.siap, 0.15); fx.addMono(I.woodTick(1.4), ev.siap, 0.6);
 // freeze: record scratch
 fx.addMono(I.scratch(), ev.freeze - 0.3, 0.4);
 fx.addMono(I.thud(70, 0.1), ev.freeze, 0.8); fx.addMono(I.woodTick(1.3), ev.freeze, 0.6);
-// MENTAH?! a sad trombone
+// PUTUS?! the string snaps, then the puddle splash and a sad trombone
 fx.addMono(I.thud(100, 0.07), ev.stand, 1); fx.addMono(I.woodTick(1.9), ev.stand, 1);
-[['G3', 0.3, 0.15], ['F#3', 0.3, 0.5], ['F3', 0.3, 0.85], ['E3', 0.9, 1.2]].forEach(([n, d, o]) => fx.addMono(I.brassNote(m(n), d), ev.stand + o, 0.25));
-// PAK CIK! the plate of real satay
+fx.addMono(I.thud(80, 0.1), ev.stand + 0.22, 0.8); fx.addMono(I.noiseSweep(0.6, 2500, 500, { q: 0.5, pink: true }), ev.stand + 0.23, 0.3);
+[['G3', 0.3, 0.55], ['F#3', 0.3, 0.85], ['F3', 0.3, 1.15], ['E3', 0.8, 1.45]].forEach(([n, d, o]) => fx.addMono(I.brassNote(m(n), d), ev.stand + o, 0.25));
+// PLASTIK?! a bright ding
 fx.addMono(I.thud(120, 0.05), ev.kawan, 0.8); fx.addMono(I.woodTick(1.2), ev.kawan, 0.8); fx.addMono(I.ting(m('C7')), ev.kawan + 0.04, 0.2);
-// BOOM! midnight fireworks
-for (const f of sc.fireworks) { fx.addMono(I.launchWhistle(f.launch * 0.8, f.seed), f.t - f.launch, 0.05); fx.addMono(I.fireworkBurst(f.seed, f.size), f.t, 0.5); }
-fx.addMono(I.thud(90, 0.08), ev.smug, 1); fx.addMono(I.woodTick(1.5), ev.smug, 0.9); fx.addMono(I.subBoom(0.8), ev.smug, 0.4);
+// ALAMAK! the wau lands on his head
+fx.addMono(I.thud(90, 0.08), ev.smug, 1); fx.addMono(I.woodTick(1.5), ev.smug, 0.9); fx.addMono(I.bwomp(), ev.smug + 0.05, 0.15);
 fx.addMono(I.subBoom(1.2), ev.end, 0.4); fx.addMono(I.crash(9), ev.end, 0.25); fx.addMono(I.woodTick(1.2), ev.end, 0.6);
 ['C5', 'E5', 'G5', 'C6'].forEach((n, i) => fx.addMono(I.marimba(m(n)), ev.end + i * 0.07, 0.4));
 for (const b of sc.bubbles) fx.addMono(I.pop(2200), b.t0, 0.2);
